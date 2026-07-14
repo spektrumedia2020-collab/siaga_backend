@@ -86,6 +86,97 @@ test('docs routes serve openapi.json and swagger UI', async () => {
   }
 });
 
+test('petugas pagination and search work', async () => {
+  const server = app.listen(0);
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 3000;
+
+  try {
+    const token = await loginAsAdmin(port);
+
+    // create multiple petugas for pagination/search
+    const base = `PTG_PG_${Date.now()}`;
+    const created = [];
+    for (let i = 0; i < 3; i++) {
+      const res = await fetch(`http://127.0.0.1:${port}/api/v1/petugas`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ idUser: 1, kodePetugas: `${base}_${i}`, namaPetugas: `Petugas ${i}` })
+      });
+      const p = await res.json();
+      assert.equal(res.status, 201);
+      created.push(Number(p.data.id_petugas));
+    }
+
+    // pagination: limit=2 should return 2 items on page 1
+    const pageRes = await fetch(`http://127.0.0.1:${port}/api/v1/petugas?limit=2&page=1`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const pagePayload = await pageRes.json();
+    assert.equal(pageRes.status, 200);
+    assert.equal(pagePayload.success, true);
+    assert.ok(Array.isArray(pagePayload.data));
+    assert.equal(pagePayload.data.length, 2);
+    assert.ok(pagePayload.meta.total >= 3);
+
+    // search for one unique kode
+    const searchRes = await fetch(`http://127.0.0.1:${port}/api/v1/petugas?search=${encodeURIComponent(base + '_1')}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const searchPayload = await searchRes.json();
+    assert.equal(searchRes.status, 200);
+    assert.equal(searchPayload.success, true);
+    assert.ok(searchPayload.data.some((it) => String(it.kode_petugas).includes('_1')));
+
+    // cleanup
+    for (const id of created) {
+      const delRes = await fetch(`http://127.0.0.1:${port}/api/v1/petugas/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      assert.equal(delRes.status, 200);
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('petugas list supports pagination and search', async () => {
+  const server = app.listen(0);
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 3000;
+
+  try {
+    const token = await loginAsAdmin(port);
+    const kodeA = `PG_${Date.now()}_A`;
+    const kodeB = `PG_${Date.now()}_B`;
+
+    // create two entries
+    const r1 = await fetch(`http://127.0.0.1:${port}/api/v1/petugas`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ idUser: 1, kodePetugas: kodeA, namaPetugas: 'Paginate A' }) });
+    const p1 = await r1.json();
+    const r2 = await fetch(`http://127.0.0.1:${port}/api/v1/petugas`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ idUser: 1, kodePetugas: kodeB, namaPetugas: 'Paginate B' }) });
+    const p2 = await r2.json();
+
+    assert.equal(r1.status, 201);
+    assert.equal(r2.status, 201);
+
+    const listRes = await fetch(`http://127.0.0.1:${port}/api/v1/petugas?limit=1&page=1&search=${kodeA}`, { headers: { Authorization: `Bearer ${token}` } });
+    const listPayload = await listRes.json();
+
+    assert.equal(listRes.status, 200);
+    assert.equal(listPayload.success, true);
+    assert.ok(Array.isArray(listPayload.data));
+    assert.equal(listPayload.data.length, 1);
+    assert.ok(listPayload.meta && listPayload.meta.total >= 1);
+
+    // cleanup
+    await fetch(`http://127.0.0.1:${port}/api/v1/petugas/${p1.data.id_petugas}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    await fetch(`http://127.0.0.1:${port}/api/v1/petugas/${p2.data.id_petugas}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 const loginAsAdmin = async (port) => {
   const response = await fetch(`http://127.0.0.1:${port}/api/v1/auth/login`, {
     method: 'POST',

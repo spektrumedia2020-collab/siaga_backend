@@ -5,10 +5,11 @@ import { authenticateJWT, authorizeRoles } from '../middleware/auth.middleware.j
 
 const router = Router();
 
-router.get('/', authenticateJWT, authorizeRoles('SUPER_ADMIN', 'ADMIN_PASAR', 'KEPALA_PASAR'), async (_req, res) => {
+router.get('/', authenticateJWT, authorizeRoles('SUPER_ADMIN', 'ADMIN_PASAR', 'KEPALA_PASAR'), async (req, res) => {
   try {
-    const data = await getAllPetugas();
-    res.json({ success: true, data });
+    const { search, page, limit } = req.query || {};
+    const result = await getAllPetugas({ search, page: Number(page) || 1, limit: Number(limit) || 20 });
+    res.json({ success: true, data: result.rows, meta: result.meta });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message, code: 'SERVER_ERROR' });
   }

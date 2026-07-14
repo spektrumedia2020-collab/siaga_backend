@@ -10,7 +10,8 @@ const poolConfig = {
   connectionString,
   max: 10,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000
+  // Increase connection timeout to reduce transient test failures when DB is slow to accept connections
+  connectionTimeoutMillis: process.env.PG_CONN_TIMEOUT ? Number(process.env.PG_CONN_TIMEOUT) : 10000
 };
 
 if (process.env.DATABASE_SSL === 'true') {
