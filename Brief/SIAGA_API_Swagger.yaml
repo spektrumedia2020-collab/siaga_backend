@@ -1,0 +1,61 @@
+openapi: 3.0.3
+info:
+  title: SIAGA API
+  version: 1.0.0
+  description: Sistem Informasi Retribusi Pasar API
+
+servers:
+  - url: https://api.siaga.id/api/v1
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
+
+paths:
+
+  /auth/login:
+    post:
+      summary: Login user
+      security: []
+
+  /mobile/scan-qr:
+    post:
+      summary: Scan QR lapak
+
+  /mobile/transaksi:
+    post:
+      summary: Membuat transaksi retribusi
+
+  /mobile/absensi/check-in:
+    post:
+      summary: Absensi masuk petugas
+
+  /mobile/absensi/check-out:
+    post:
+      summary: Absensi pulang petugas
+
+  /sync/upload:
+    post:
+      summary: Upload transaksi offline
+
+  /sync/download:
+    get:
+      summary: Download master data offline
+
+  /setoran:
+    post:
+      summary: Membuat setoran petugas
+
+  /dashboard/today:
+    get:
+      summary: Dashboard harian
+
+  /laporan/pad:
+    get:
+      summary: Laporan PAD

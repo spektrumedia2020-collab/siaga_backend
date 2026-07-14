@@ -1,0 +1,12 @@
+<mxfile host="app.diagrams.net">
+<diagram name="SIAGA ERD">
+<mxGraphModel><root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="2" value="USERS&#xa;&#xa;id_user PK&#xa;nama&#xa;username" style="rounded=1" vertex="1" parent="1"><mxGeometry x="40" y="40" width="140" height="100" as="geometry"/></mxCell>
+<mxCell id="3" value="ROLES&#xa;&#xa;id_role PK&#xa;kode_role" style="rounded=1" vertex="1" parent="1"><mxGeometry x="250" y="40" width="140" height="100" as="geometry"/></mxCell>
+<mxCell id="4" value="PASAR&#xa;&#xa;id_pasar PK&#xa;nama_pasar&#xa;timezone" style="rounded=1" vertex="1" parent="1"><mxGeometry x="250" y="220" width="140" height="100" as="geometry"/></mxCell>
+<mxCell id="5" value="LAPAK&#xa;&#xa;id_lapak PK&#xa;qr_code&#xa;id_pemilik" style="rounded=1" vertex="1" parent="1"><mxGeometry x="470" y="220" width="140" height="100" as="geometry"/></mxCell>
+<mxCell id="6" value="TRANSAKSI_RETRIBUSI&#xa;&#xa;id_transaksi PK&#xa;uuid&#xa;jumlah_bayar" style="rounded=1" vertex="1" parent="1"><mxGeometry x="700" y="220" width="160" height="110" as="geometry"/></mxCell>
+</root></mxGraphModel>
+</diagram>
+</mxfile>
